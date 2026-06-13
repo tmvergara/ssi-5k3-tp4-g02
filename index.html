@@ -1,0 +1,1163 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Movo · Oversharing: lo que publicás dice más de lo que creés</title>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap");
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      :root {
+        --ink-950: #0a0a0b;
+        --ink-900: #111113;
+        --ink-800: #1a1a1d;
+        --ink-700: #27272b;
+        --ink-600: #3a3a40;
+        --ink-500: #5a5a62;
+        --ink-400: #8a8a93;
+        --ink-300: #b4b4bc;
+        --ink-200: #d5d5db;
+        --ink-150: #e6e6ea;
+        --ink-100: #f1f1f3;
+        --ink-50: #f8f8fa;
+        --paper: #ffffff;
+        --lime-600: #9fc72e;
+        --lime-500: #c6f24a;
+        --lime-400: #d6f771;
+        --danger: #e5484d;
+        --success: #2bb673;
+        --warning: #f5b93a;
+        --font: "Inter", ui-sans-serif, system-ui, sans-serif;
+        --mono: "JetBrains Mono", ui-monospace, monospace;
+      }
+
+      html,
+      body {
+        height: 100%;
+        font-family: var(--font);
+        background: var(--paper);
+        color: var(--ink-950);
+        -webkit-font-smoothing: antialiased;
+      }
+
+      /* ── Shell ── */
+      .shell {
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+      }
+
+      /* ── Header ── */
+      .hdr {
+        background: var(--paper);
+        border-bottom: 1px solid var(--ink-150);
+        padding: 0 32px;
+        height: 56px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-shrink: 0;
+        position: sticky;
+        top: 0;
+        z-index: 100;
+      }
+      .hdr-logo {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        text-decoration: none;
+      }
+      .hdr-iso {
+        width: 28px;
+        height: 28px;
+        background: var(--ink-950);
+        border-radius: 7px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .hdr-iso svg {
+        width: 16px;
+        height: 16px;
+      }
+      .hdr-wordmark {
+        font-size: 17px;
+        font-weight: 600;
+        letter-spacing: -0.04em;
+        color: var(--ink-950);
+      }
+      .hdr-badge {
+        font-size: 11px;
+        font-weight: 500;
+        letter-spacing: 0.06em;
+        color: var(--ink-400);
+        text-transform: uppercase;
+      }
+
+      /* ── Progress bar ── */
+      .prog-wrap {
+        height: 3px;
+        background: var(--ink-150);
+        flex-shrink: 0;
+      }
+      .prog-fill {
+        height: 100%;
+        background: var(--lime-500);
+        transition: width 0.4s ease;
+      }
+
+      /* ── Stage ── */
+      .stage {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 40px 24px;
+      }
+
+      /* ── Slide cards ── */
+      .card {
+        background: var(--paper);
+        border: 1px solid var(--ink-150);
+        border-radius: 16px;
+        width: 100%;
+        max-width: 680px;
+        padding: 48px 52px;
+        display: none;
+        flex-direction: column;
+        gap: 28px;
+        animation: fadeUp 0.3s ease;
+      }
+      .card.active {
+        display: flex;
+      }
+
+      @keyframes fadeUp {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .eyebrow {
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--ink-400);
+      }
+
+      .slide-title {
+        font-size: 30px;
+        font-weight: 700;
+        letter-spacing: -0.03em;
+        line-height: 1.15;
+        color: var(--ink-950);
+      }
+      .slide-title span.lime {
+        color: var(--lime-600);
+      }
+
+      .slide-body {
+        font-size: 16px;
+        line-height: 1.7;
+        color: var(--ink-600);
+      }
+
+      .slide-body strong {
+        color: var(--ink-800);
+        font-weight: 600;
+      }
+
+      /* Highlight box */
+      .hibox {
+        background: var(--ink-50);
+        border-left: 3px solid var(--lime-500);
+        border-radius: 0 8px 8px 0;
+        padding: 16px 20px;
+        font-size: 15px;
+        line-height: 1.6;
+        color: var(--ink-700);
+      }
+
+      /* Stat row */
+      .stat-row {
+        display: flex;
+        gap: 16px;
+      }
+      .stat-item {
+        flex: 1;
+        background: var(--ink-50);
+        border: 1px solid var(--ink-150);
+        border-radius: 10px;
+        padding: 18px 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+      .stat-num {
+        font-size: 26px;
+        font-weight: 700;
+        letter-spacing: -0.03em;
+        color: var(--ink-950);
+      }
+      .stat-num.lime {
+        color: var(--lime-600);
+      }
+      .stat-label {
+        font-size: 13px;
+        color: var(--ink-500);
+        line-height: 1.4;
+      }
+
+      /* List check */
+      .check-list {
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .check-list li {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        font-size: 15px;
+        color: var(--ink-700);
+        line-height: 1.5;
+      }
+      .check-list li .dot {
+        flex-shrink: 0;
+        margin-top: 6px;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--lime-500);
+      }
+
+      /* Nav buttons */
+      .nav {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 4px;
+      }
+      .btn {
+        font-family: var(--font);
+        font-size: 15px;
+        font-weight: 500;
+        border-radius: 8px;
+        padding: 10px 22px;
+        cursor: pointer;
+        transition:
+          background 0.15s,
+          opacity 0.15s;
+        border: 1px solid transparent;
+      }
+      .btn-secondary {
+        background: var(--paper);
+        border-color: var(--ink-200);
+        color: var(--ink-700);
+      }
+      .btn-secondary:hover {
+        background: var(--ink-50);
+      }
+      .btn-primary {
+        background: var(--ink-950);
+        color: var(--lime-500);
+      }
+      .btn-primary:hover {
+        background: var(--ink-800);
+      }
+      .btn-primary:disabled {
+        opacity: 0.35;
+        cursor: not-allowed;
+      }
+      .btn-lime {
+        background: var(--lime-500);
+        color: var(--ink-950);
+        font-weight: 600;
+      }
+      .btn-lime:hover {
+        background: var(--lime-400);
+      }
+
+      .slide-counter {
+        font-size: 13px;
+        color: var(--ink-400);
+        font-variant-numeric: tabular-nums;
+      }
+
+      /* ── GAME ── */
+      .game-header {
+        text-align: center;
+        margin-bottom: 8px;
+      }
+      .game-title {
+        font-size: 22px;
+        font-weight: 700;
+        letter-spacing: -0.025em;
+      }
+      .game-subtitle {
+        font-size: 14px;
+        color: var(--ink-500);
+        margin-top: 4px;
+      }
+
+      .score-bar {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 24px;
+        margin-bottom: 8px;
+      }
+      .score-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 2px;
+      }
+      .score-val {
+        font-size: 22px;
+        font-weight: 700;
+        letter-spacing: -0.03em;
+      }
+      .score-lbl {
+        font-size: 11px;
+        color: var(--ink-400);
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+      }
+      .score-sep {
+        width: 1px;
+        height: 36px;
+        background: var(--ink-150);
+      }
+
+      .scenario-box {
+        background: var(--ink-50);
+        border: 1px solid var(--ink-150);
+        border-radius: 12px;
+        padding: 24px;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+      .scenario-tag {
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--ink-400);
+      }
+      .scenario-text {
+        font-size: 17px;
+        font-weight: 500;
+        line-height: 1.5;
+        color: var(--ink-900);
+      }
+      .scenario-context {
+        font-size: 14px;
+        color: var(--ink-500);
+        line-height: 1.5;
+      }
+
+      .options-grid {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .opt-btn {
+        font-family: var(--font);
+        text-align: left;
+        background: var(--paper);
+        border: 1px solid var(--ink-200);
+        border-radius: 10px;
+        padding: 14px 18px;
+        cursor: pointer;
+        font-size: 15px;
+        color: var(--ink-800);
+        line-height: 1.45;
+        transition:
+          border-color 0.15s,
+          background 0.15s;
+      }
+      .opt-btn:hover:not([disabled]) {
+        border-color: var(--ink-500);
+        background: var(--ink-50);
+      }
+      .opt-btn.correct {
+        border-color: var(--success);
+        background: #f0fdf6;
+        color: #0d4429;
+      }
+      .opt-btn.wrong {
+        border-color: var(--danger);
+        background: #fff1f1;
+        color: #6b1111;
+      }
+      .opt-btn[disabled] {
+        cursor: default;
+      }
+
+      .feedback-box {
+        border-radius: 10px;
+        padding: 16px 18px;
+        font-size: 14px;
+        line-height: 1.6;
+        display: none;
+      }
+      .feedback-box.show {
+        display: block;
+      }
+      .feedback-box.ok {
+        background: #f0fdf6;
+        border: 1px solid #86efac;
+        color: #14532d;
+      }
+      .feedback-box.bad {
+        background: #fff1f1;
+        border: 1px solid #fca5a5;
+        color: #7f1d1d;
+      }
+      .feedback-box .fb-title {
+        font-weight: 600;
+        margin-bottom: 4px;
+      }
+
+      .next-q-wrap {
+        display: flex;
+        justify-content: flex-end;
+      }
+
+      /* ── Resultado final ── */
+      .result-ring {
+        margin: 0 auto;
+        width: 100px;
+        height: 100px;
+        border-radius: 50%;
+        border: 4px solid var(--lime-500);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 0;
+      }
+      .result-ring .pct {
+        font-size: 26px;
+        font-weight: 700;
+        color: var(--ink-950);
+        letter-spacing: -0.03em;
+      }
+      .result-ring .pct-lbl {
+        font-size: 11px;
+        color: var(--ink-400);
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+      }
+      .result-text {
+        text-align: center;
+        font-size: 18px;
+        font-weight: 600;
+        color: var(--ink-950);
+      }
+      .result-sub {
+        text-align: center;
+        font-size: 14px;
+        color: var(--ink-500);
+        line-height: 1.6;
+      }
+      .recap-list {
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .recap-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 13px;
+        padding: 10px 14px;
+        border-radius: 8px;
+        border: 1px solid var(--ink-150);
+        background: var(--ink-50);
+        color: var(--ink-700);
+        line-height: 1.4;
+      }
+      .recap-item .ri-icon {
+        font-size: 16px;
+        flex-shrink: 0;
+      }
+      .recap-item.ri-ok .ri-icon {
+        color: var(--success);
+      }
+      .recap-item.ri-bad .ri-icon {
+        color: var(--danger);
+      }
+      .recap-item .ri-q {
+        font-weight: 500;
+        flex: 1;
+      }
+
+      /* ── Footer ── */
+      .footer {
+        border-top: 1px solid var(--ink-150);
+        padding: 14px 32px;
+        font-size: 12px;
+        color: var(--ink-300);
+        text-align: center;
+        flex-shrink: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <!-- Header -->
+      <header class="hdr">
+        <a class="hdr-logo" href="#">
+          <div class="hdr-iso">
+            <svg
+              viewBox="0 0 16 16"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M3 13 L5.5 5.5 L8 9 L10.5 5.5 L13 13"
+                stroke="#C6F24A"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                fill="none"
+              />
+            </svg>
+          </div>
+          <span class="hdr-wordmark">movo</span>
+        </a>
+        <span class="hdr-badge">Seguridad de la información · Uso interno</span>
+      </header>
+
+      <!-- Progress -->
+      <div class="prog-wrap">
+        <div class="prog-fill" id="prog" style="width: 0%"></div>
+      </div>
+
+      <!-- Stage -->
+      <main class="stage" id="stage">
+        <!-- SLIDE 0: Bienvenida -->
+        <div class="card active" data-slide="0">
+          <div>
+            <div class="eyebrow">Concientización · 2026</div>
+            <h1 class="slide-title" style="margin-top: 10px">
+              Lo que publicás dice más<br />de lo que
+              <span class="lime">creés.</span>
+            </h1>
+          </div>
+          <p class="slide-body">
+            Esta capacitación dura <strong>menos de 5 minutos</strong> y cubre
+            uno de los riesgos de seguridad más subestimados en cualquier
+            organización: el <strong>oversharing en redes sociales</strong>.
+          </p>
+          <div class="hibox">
+            No se trata de prohibir. Se trata de que
+            <strong>vos tengas el control</strong> de la información que
+            compartís - sobre vos, sobre tus compañeros y sobre Movo.
+          </div>
+          <div class="nav">
+            <span class="slide-counter" id="ctr0">1 de 10</span>
+            <button class="btn btn-primary" onclick="goSlide(1)">
+              Empezar →
+            </button>
+          </div>
+        </div>
+
+        <!-- SLIDE 1: ¿Qué es oversharing? -->
+        <div class="card" data-slide="1">
+          <div class="eyebrow">¿De qué estamos hablando?</div>
+          <h2 class="slide-title">
+            Oversharing: compartir de más sin darse cuenta
+          </h2>
+          <p class="slide-body">
+            El oversharing es publicar información que, aunque parece inocente
+            de forma aislada, puede combinarse para exponer datos sensibles de
+            la organización o de sus usuarios.
+          </p>
+          <ul class="check-list">
+            <li>
+              <span class="dot"></span> Una foto de tu escritorio con una
+              pantalla al fondo.
+            </li>
+            <li>
+              <span class="dot"></span> Un posteo "trabajando hasta tarde en el
+              lanzamiento de X".
+            </li>
+            <li>
+              <span class="dot"></span> Compartir un logro de equipo con
+              métricas que aún no son públicas.
+            </li>
+            <li>
+              <span class="dot"></span> Mencionar el nombre de un cliente o
+              transportista en un comentario.
+            </li>
+          </ul>
+          <p class="slide-body" style="font-size: 14px; color: var(--ink-500)">
+            Ninguno de estos ejemplos requiere mala intención. El problema es
+            estructural: las redes están diseñadas para que compartir sea fácil
+            y rápido.
+          </p>
+          <div class="nav">
+            <button class="btn btn-secondary" onclick="goSlide(0)">
+              ← Atrás
+            </button>
+            <button class="btn btn-primary" onclick="goSlide(2)">
+              Siguiente →
+            </button>
+          </div>
+        </div>
+
+        <!-- SLIDE 2: Por qué le importa a Movo -->
+        <div class="card" data-slide="2">
+          <div class="eyebrow">El contexto de Movo</div>
+          <h2 class="slide-title">
+            Nuestra plataforma maneja información muy sensible
+          </h2>
+          <p class="slide-body">
+            Movo conecta a personas que envían y reciben paquetes con personas
+            que viajan esa ruta. Eso implica que manejamos a diario:
+          </p>
+          <div class="stat-row">
+            <div class="stat-item">
+              <span class="stat-num lime">Identidad</span>
+              <span class="stat-label"
+                >Datos biométricos y documentales de usuarios verificados por
+                KYC</span
+              >
+            </div>
+            <div class="stat-item">
+              <span class="stat-num lime">Ubicación</span>
+              <span class="stat-label"
+                >Rutas, domicilios y horarios de transportistas y
+                receptores</span
+              >
+            </div>
+            <div class="stat-item">
+              <span class="stat-num lime">Pagos</span>
+              <span class="stat-label"
+                >Fondos en escrow y datos financieros de las transacciones</span
+              >
+            </div>
+          </div>
+          <div class="hibox">
+            Una filtración, aunque sea accidental, puede afectar la confianza
+            que usuarios y transportistas depositan en Movo.
+            <strong>La confianza es nuestro activo más importante.</strong>
+          </div>
+          <div class="nav">
+            <button class="btn btn-secondary" onclick="goSlide(1)">
+              ← Atrás
+            </button>
+            <button class="btn btn-primary" onclick="goSlide(3)">
+              Siguiente →
+            </button>
+          </div>
+        </div>
+
+        <!-- SLIDE 3: Los vectores de riesgo -->
+        <div class="card" data-slide="3">
+          <div class="eyebrow">Vectores de riesgo</div>
+          <h2 class="slide-title">¿Cómo se usa la información que publicás?</h2>
+          <p class="slide-body">
+            Los actores maliciosos no siempre atacan sistemas. Muchas veces
+            construyen un perfil de la organización a partir de publicaciones
+            públicas. A esto se lo llama <strong>OSINT</strong> (Open Source
+            Intelligence).
+          </p>
+          <ul class="check-list">
+            <li>
+              <span class="dot"></span
+              ><span
+                ><strong>Ingeniería social:</strong> con datos de LinkedIn y
+                redes, arman mensajes de phishing muy creíbles dirigidos a
+                empleados.</span
+              >
+            </li>
+            <li>
+              <span class="dot"></span
+              ><span
+                ><strong>Reconocimiento previo a un ataque:</strong> identifican
+                qué herramientas usa el equipo, qué proyectos están en curso,
+                quiénes son los responsables técnicos.</span
+              >
+            </li>
+            <li>
+              <span class="dot"></span
+              ><span
+                ><strong>Exposición de datos de clientes:</strong> mencionás un
+                envío con nombre o referencia y ya filtraste información
+                protegida por ley.</span
+              >
+            </li>
+          </ul>
+          <div class="nav">
+            <button class="btn btn-secondary" onclick="goSlide(2)">
+              ← Atrás
+            </button>
+            <button class="btn btn-primary" onclick="goSlide(4)">
+              Siguiente →
+            </button>
+          </div>
+        </div>
+
+        <!-- SLIDE 4: Las tres preguntas -->
+        <div class="card" data-slide="4">
+          <div class="eyebrow">Tu checklist mental</div>
+          <h2 class="slide-title">Tres preguntas antes de publicar</h2>
+          <p class="slide-body">
+            No se trata de paranoia. Se trata de un hábito que toma dos
+            segundos.
+          </p>
+          <div style="display: flex; flex-direction: column; gap: 14px">
+            <div class="hibox" style="border-left-color: var(--ink-950)">
+              <strong
+                >1. ¿Esto revela información de Movo o de sus usuarios?</strong
+              ><br />
+              <span style="font-size: 14px; color: var(--ink-500)"
+                >Nombres de clientes, métricas internas, funcionalidades no
+                lanzadas, datos de rutas.</span
+              >
+            </div>
+            <div class="hibox" style="border-left-color: var(--ink-950)">
+              <strong>2. ¿Alguien externo podría inferir algo sensible?</strong
+              ><br />
+              <span style="font-size: 14px; color: var(--ink-500)"
+                >Una foto de equipo, una captura de Slack, el nombre de un
+                proyecto en progreso.</span
+              >
+            </div>
+            <div class="hibox" style="border-left-color: var(--lime-500)">
+              <strong
+                >3. ¿Me estaría arrepintiendo de esto en seis meses?</strong
+              ><br />
+              <span style="font-size: 14px; color: var(--ink-500)"
+                >Si la respuesta es "tal vez sí", es mejor consultar antes de
+                publicar.</span
+              >
+            </div>
+          </div>
+          <div class="nav">
+            <button class="btn btn-secondary" onclick="goSlide(3)">
+              ← Atrás
+            </button>
+            <button class="btn btn-lime" onclick="startGame()">
+              ¡Ir al juego! →
+            </button>
+          </div>
+        </div>
+
+        <!-- GAME SLIDE -->
+        <div class="card" data-slide="game" id="game-slide">
+          <div class="game-header">
+            <div class="eyebrow" style="text-align: center">
+              ¿Publicarías esto?
+            </div>
+            <div class="game-title" style="margin-top: 6px">
+              Tomá la decisión correcta
+            </div>
+            <div class="game-subtitle">
+              Leé cada escenario y elegí qué harías.
+            </div>
+          </div>
+          <div class="score-bar">
+            <div class="score-item">
+              <span
+                class="score-val"
+                id="sc-correct"
+                style="color: var(--success)"
+                >0</span
+              >
+              <span class="score-lbl">Correctas</span>
+            </div>
+            <div class="score-sep"></div>
+            <div class="score-item">
+              <span class="score-val" id="sc-q">1/5</span>
+              <span class="score-lbl">Pregunta</span>
+            </div>
+            <div class="score-sep"></div>
+            <div class="score-item">
+              <span class="score-val" id="sc-wrong" style="color: var(--danger)"
+                >0</span
+              >
+              <span class="score-lbl">Errores</span>
+            </div>
+          </div>
+
+          <div class="scenario-box" id="scenario-box">
+            <span class="scenario-tag" id="sc-tag">Escenario</span>
+            <p class="scenario-text" id="sc-text">Cargando...</p>
+            <p class="scenario-context" id="sc-ctx"></p>
+          </div>
+
+          <div class="options-grid" id="opts-grid"></div>
+
+          <div class="feedback-box" id="fb-box">
+            <div class="fb-title" id="fb-title"></div>
+            <div id="fb-body"></div>
+          </div>
+
+          <div class="next-q-wrap">
+            <button
+              class="btn btn-primary"
+              id="btn-next-q"
+              style="display: none"
+              onclick="nextQuestion()"
+            >
+              Siguiente escenario →
+            </button>
+            <button
+              class="btn btn-lime"
+              id="btn-results"
+              style="display: none"
+              onclick="showResults()"
+            >
+              Ver mis resultados →
+            </button>
+          </div>
+        </div>
+
+        <!-- RESULT SLIDE -->
+        <div class="card" data-slide="results" id="results-slide">
+          <div class="eyebrow" style="text-align: center">Resultado</div>
+          <div class="result-ring" id="res-ring">
+            <span class="pct" id="res-pct">80%</span>
+            <span class="pct-lbl">aciertos</span>
+          </div>
+          <div class="result-text" id="res-title">¡Muy bien!</div>
+          <div class="result-sub" id="res-sub">
+            Demostraste un buen manejo del concepto.
+          </div>
+
+          <div>
+            <p
+              style="
+                font-size: 13px;
+                font-weight: 600;
+                color: var(--ink-400);
+                text-transform: uppercase;
+                letter-spacing: 0.07em;
+                margin-bottom: 10px;
+              "
+            >
+              Repaso rápido
+            </p>
+            <ul class="recap-list" id="recap-list"></ul>
+          </div>
+
+          <div class="hibox">
+            <strong>¿Dudas?</strong> Consultá la Política de Seguridad en el
+            portal interno o escribile a tu referente de seguridad. Un mensaje
+            antes de publicar puede evitar un incidente real.
+          </div>
+
+          <div class="nav" style="justify-content: center; gap: 12px">
+            <button class="btn btn-secondary" onclick="restartGame()">
+              Intentar de nuevo
+            </button>
+            <button class="btn btn-primary" onclick="goSlide(0)">
+              Volver al inicio
+            </button>
+          </div>
+        </div>
+      </main>
+
+      <footer class="footer">
+        Movo · Campaña interna de seguridad de la información · 2026 · Material
+        de distribución interna
+      </footer>
+    </div>
+
+    <script>
+      // ── Estado de slides ──
+      const TOTAL_SLIDES = 10; // 5 slides + 5 preguntas
+      let currentSlide = 0;
+
+      // ── Slides lineales ──
+      function goSlide(id) {
+        document
+          .querySelectorAll(".card")
+          .forEach((c) => c.classList.remove("active"));
+        const target = document.querySelector(`[data-slide="${id}"]`);
+        if (target) target.classList.add("active");
+        currentSlide = id;
+        updateProg();
+        window.scrollTo(0, 0);
+      }
+
+      function updateProg() {
+        const slideMap = { 0: 0, 1: 1, 2: 2, 3: 3, 4: 4, game: 5, results: 10 };
+        const val =
+          slideMap[currentSlide] !== undefined ? slideMap[currentSlide] : 0;
+        document.getElementById("prog").style.width =
+          (val / TOTAL_SLIDES) * 100 + "%";
+      }
+
+      // ── JUEGO ──
+      const QUESTIONS = [
+        {
+          tag: "Redes sociales · Foto",
+          text: "Estás orgulloso de terminar un sprint difícil. Subís una foto de tu escritorio celebrando, donde se ven varias pantallas con código y una hoja con nombres de usuarios de prueba.",
+          context:
+            "La foto es pública en Instagram y la etiquetás con #movo y #dev.",
+          options: [
+            {
+              text: "Publicala, es una foto de celebración y no revela nada importante.",
+              correct: false,
+            },
+            {
+              text: "No la publiques: los nombres en la hoja y el código visible son datos sensibles aunque sean de prueba.",
+              correct: true,
+            },
+            {
+              text: "Publicala pero sin las etiquetas #movo y #dev para que nadie la asocie.",
+              correct: false,
+            },
+          ],
+          ok: "Correcto. Aunque sean datos de prueba, los nombres de usuarios y el código visible pueden revelar estructura interna del sistema. Además, las etiquetas o no, la foto es pública.",
+          bad: "Los datos de prueba también son sensibles si exponen estructura del sistema. Y las etiquetas no son el único vector: la foto misma puede ser rastreada por metadatos o contexto.",
+        },
+        {
+          tag: "LinkedIn · Proyecto interno",
+          text: 'Querés actualizar tu LinkedIn con un logro real: "Implementé el módulo de optimización de rutas de Movo que redujo los tiempos de asignación un 38%".',
+          context: "Este módulo no fue anunciado públicamente todavía.",
+          options: [
+            {
+              text: "Publicalo, es tu trabajo y tenés derecho a mostrarlo.",
+              correct: false,
+            },
+            {
+              text: "Consultá primero con tu referente si la funcionalidad ya fue comunicada externamente.",
+              correct: true,
+            },
+            {
+              text: "Publicalo pero sin el número exacto (38%).",
+              correct: false,
+            },
+          ],
+          ok: "Exacto. Publicar métricas de funcionalidades no anunciadas filtra información competitiva. El paso correcto es consultar antes: posiblemente se pueda publicar después del lanzamiento oficial.",
+          bad: "Aunque sea tu logro, publicar métricas de funcionalidades no lanzadas puede anticipar información competitiva. Siempre vale confirmar si la feature ya fue comunicada públicamente.",
+        },
+        {
+          tag: "WhatsApp · Captura de pantalla",
+          text: "Un amigo te pregunta en qué trabajás. Le mandás una captura de Slack con una conversación del equipo que explica cómo funciona el sistema de pagos escrow de Movo.",
+          context:
+            "La conversación no tiene datos de usuarios reales, pero sí detalla la arquitectura interna del flujo de pagos.",
+          options: [
+            {
+              text: "Está bien, es solo para un amigo de confianza y no hay datos de clientes.",
+              correct: false,
+            },
+            {
+              text: "No lo hagas: detalles de arquitectura interna no deben salir del canal de trabajo, independientemente del destinatario.",
+              correct: true,
+            },
+            {
+              text: "Podés mandarlo si le aclarás que es confidencial.",
+              correct: false,
+            },
+          ],
+          ok: "Correcto. La arquitectura interna del sistema es información sensible aunque no haya datos de clientes. La confianza en el destinatario no cambia el riesgo: el mensaje puede ser reenviado, capturado o filtrado.",
+          bad: "Aclarar que es confidencial no protege la información una vez que salió del canal. La arquitectura de sistemas de pago es un objetivo para actores maliciosos que practican OSINT.",
+        },
+        {
+          tag: "Twitter/X · Queja",
+          text: 'Tuviste un día difícil y twitteás: "hoy en @movo resolvimos un bug crítico en el módulo de geofencing que causaba que el handshake QR fallara en zonas urbanas densas 😩".',
+          context:
+            "El bug ya fue solucionado. Fue un día largo y querés desahogarte.",
+          options: [
+            {
+              text: "Publicalo, el bug ya está solucionado así que no hay riesgo.",
+              correct: false,
+            },
+            {
+              text: "No lo publiques: mencionás una vulnerabilidad real, un componente específico del sistema y su comportamiento defectuoso.",
+              correct: true,
+            },
+            {
+              text: "Publicalo sin mencionar a @movo en el tuit.",
+              correct: false,
+            },
+          ],
+          ok: "Bien. Aunque el bug esté solucionado, publicarlo describe exactamente cómo fallaba un componente crítico de seguridad. Esa información puede usarse para atacar versiones antiguas o para reconocimiento.",
+          bad: "Que el bug esté solucionado no significa que la información sea inocua. Describir el comportamiento defectuoso de un componente de seguridad es información valiosa para un atacante.",
+        },
+        {
+          tag: "Instagram · Stories",
+          text: 'Hacés una story de "work from home" con tu setup. Se ve tu pantalla con el panel de administración de Movo abierto, mostrando la interfaz del dashboard de disputas.',
+          context: "La story es pública y dura 24 horas.",
+          options: [
+            {
+              text: "Está bien, el dashboard no muestra datos reales de usuarios.",
+              correct: false,
+            },
+            {
+              text: "No la subas: la interfaz del panel de administración no debería ser pública aunque no tenga datos reales.",
+              correct: true,
+            },
+            {
+              text: 'Subila pero ponela para "solo amigos" en Instagram.',
+              correct: false,
+            },
+          ],
+          ok: "Correcto. La UI de un panel de administración revela estructura, flujos y nombres de funcionalidades internas. Eso es información útil para alguien que quiera hacer ingeniería social o encontrar vulnerabilidades.",
+          bad: "La configuración de privacidad de Instagram no garantiza nada: los amigos pueden capturar pantalla. Además, el panel de admin en sí es información sensible, con o sin datos reales.",
+        },
+      ];
+
+      let qIndex = 0;
+      let correctCount = 0;
+      let wrongCount = 0;
+      let answers = [];
+
+      function startGame() {
+        qIndex = 0;
+        correctCount = 0;
+        wrongCount = 0;
+        answers = [];
+        document.getElementById("sc-correct").textContent = "0";
+        document.getElementById("sc-wrong").textContent = "0";
+        renderQuestion();
+        goSlide("game");
+      }
+
+      function renderQuestion() {
+        const q = QUESTIONS[qIndex];
+        document.getElementById("sc-tag").textContent = q.tag;
+        document.getElementById("sc-text").textContent = q.text;
+        document.getElementById("sc-ctx").textContent = q.context;
+        document.getElementById("sc-q").textContent = qIndex + 1 + "/5";
+
+        const grid = document.getElementById("opts-grid");
+        grid.innerHTML = "";
+        q.options.forEach((opt, i) => {
+          const b = document.createElement("button");
+          b.className = "opt-btn";
+          b.textContent = opt.text;
+          b.onclick = () => selectOption(i);
+          grid.appendChild(b);
+        });
+
+        const fb = document.getElementById("fb-box");
+        fb.className = "feedback-box";
+        fb.style.display = "none";
+
+        document.getElementById("btn-next-q").style.display = "none";
+        document.getElementById("btn-results").style.display = "none";
+
+        // prog
+        const val = 5 + qIndex;
+        document.getElementById("prog").style.width =
+          (val / TOTAL_SLIDES) * 100 + "%";
+      }
+
+      function selectOption(i) {
+        const q = QUESTIONS[qIndex];
+        const chosen = q.options[i];
+        const btns = document.querySelectorAll(".opt-btn");
+        btns.forEach((b) => (b.disabled = true));
+
+        const fb = document.getElementById("fb-box");
+
+        if (chosen.correct) {
+          btns[i].classList.add("correct");
+          correctCount++;
+          document.getElementById("sc-correct").textContent = correctCount;
+          fb.className = "feedback-box show ok";
+          document.getElementById("fb-title").textContent = "✓ Correcto";
+          document.getElementById("fb-body").textContent = q.ok;
+          answers.push({ q: q.text.substring(0, 60) + "…", ok: true });
+        } else {
+          btns[i].classList.add("wrong");
+          wrongCount++;
+          document.getElementById("sc-wrong").textContent = wrongCount;
+          // show correct
+          q.options.forEach((o, j) => {
+            if (o.correct) btns[j].classList.add("correct");
+          });
+          fb.className = "feedback-box show bad";
+          document.getElementById("fb-title").textContent =
+            "✗ No era la mejor opción";
+          document.getElementById("fb-body").textContent = q.bad;
+          answers.push({ q: q.text.substring(0, 60) + "…", ok: false });
+        }
+        fb.style.display = "block";
+
+        if (qIndex < QUESTIONS.length - 1) {
+          document.getElementById("btn-next-q").style.display = "inline-flex";
+        } else {
+          document.getElementById("btn-results").style.display = "inline-flex";
+        }
+      }
+
+      function nextQuestion() {
+        qIndex++;
+        renderQuestion();
+      }
+
+      function showResults() {
+        const pct = Math.round((correctCount / QUESTIONS.length) * 100);
+        document.getElementById("res-pct").textContent = pct + "%";
+
+        let title, sub;
+        if (pct === 100) {
+          title = "¡Excelente! Nivel de consciencia muy alto.";
+          sub =
+            "Demostraste que sabés identificar los riesgos del oversharing con precisión. Compartí este conocimiento con tu equipo.";
+        } else if (pct >= 60) {
+          title = "Buen trabajo. Hay un par de puntos para reforzar.";
+          sub =
+            "Tenés una base sólida. Revisá los escenarios que fallaste y recordá las tres preguntas del checklist.";
+        } else {
+          title = "Vale la pena reforzar el tema.";
+          sub =
+            "El oversharing es un riesgo real. Te recomendamos releer los slides y consultar la Política de Seguridad interna.";
+        }
+
+        document.getElementById("res-title").textContent = title;
+        document.getElementById("res-sub").textContent = sub;
+
+        const ring = document.getElementById("res-ring");
+        ring.style.borderColor =
+          pct >= 60 ? "var(--lime-500)" : "var(--warning)";
+
+        const list = document.getElementById("recap-list");
+        list.innerHTML = "";
+        answers.forEach((a) => {
+          const li = document.createElement("li");
+          li.className = "recap-item " + (a.ok ? "ri-ok" : "ri-bad");
+          li.innerHTML = `<span class="ri-icon">${a.ok ? "✓" : "✗"}</span><span class="ri-q">${a.q}</span>`;
+          list.appendChild(li);
+        });
+
+        document.getElementById("prog").style.width = "100%";
+        goSlide("results");
+      }
+
+      function restartGame() {
+        startGame();
+      }
+
+      // Init
+      updateProg();
+    </script>
+  </body>
+</html>
